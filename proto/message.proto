@@ -1,0 +1,82 @@
+syntax = "proto3";
+
+package wcoinpb;
+
+option go_package = "wcoin/proto/pb";
+
+// ────────── 消息类型枚举 ──────────
+
+enum MessageType {
+  MSG_UNKNOWN        = 0;
+  MSG_NEW_BLOCK      = 1;  // 广播新区块
+  MSG_NEW_TX         = 2;  // 广播新交易
+  MSG_REQUEST_CHAIN  = 3;  // 请求完整区块链
+  MSG_RESPONSE_CHAIN = 4;  // 响应完整区块链
+  MSG_PING           = 5;  // 心跳探测
+  MSG_PONG           = 6;  // 心跳响应
+  MSG_PEER_LIST      = 7;  // 节点列表同步
+}
+
+// ────────── 顶层消息信封 ──────────
+
+// Envelope 是 P2P 通信的顶层消息包
+// 通过 type 字段标识载荷类型，payload 为对应消息的序列化字节
+message Envelope {
+  MessageType type      = 1;  // 消息类型
+  bytes       payload   = 2;  // 载荷（对应消息类型的 protobuf 序列化）
+  string      from      = 3;  // 发送者监听地址 (host:port)
+  int64       timestamp = 4;  // 发送时间戳 (Unix 秒)
+}
+
+// ────────── 区块和交易 ──────────
+
+// PbTransaction protobuf 交易结构
+message PbTransaction {
+  string sender    = 1;   // 发送者地址
+  string recipient = 2;   // 接收者地址
+  double amount    = 3;   // 交易金额
+  int64  timestamp = 4;   // 交易创建时间戳
+  string tx_hash   = 5;   // 交易哈希
+  string signature = 6;   // ECDSA 签名 (hex, r|s)
+  string pub_key   = 7;   // 发送者公钥 (hex)
+}
+
+// PbBlock protobuf 区块结构
+message PbBlock {
+  int64              index        = 1;
+  int64              timestamp    = 2;
+  repeated PbTransaction transactions = 3;
+  string             prev_hash    = 4;
+  string             hash         = 5;
+  int64              nonce        = 6;
+  string             merkle_root  = 7;
+  string             validator    = 8;
+  string             signature    = 9;
+  int32              difficulty   = 10;
+}
+
+// ────────── 各消息类型载荷 ──────────
+
+// NewBlockPayload 新区块广播
+message NewBlockPayload {
+  PbBlock block = 1;
+}
+
+// NewTxPayload 新交易广播
+message NewTxPayload {
+  PbTransaction transaction = 1;
+}
+
+// RequestChainPayload 请求链数据（空载荷）
+message RequestChainPayload {
+}
+
+// ResponseChainPayload 响应链数据
+message ResponseChainPayload {
+  repeated PbBlock blocks = 1;
+}
+
+// PeerListPayload 节点列表
+message PeerListPayload {
+  repeated string peers = 1;
+}

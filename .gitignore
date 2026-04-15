@@ -1,0 +1,20 @@
+# 编译产物
+wcoin
+*.exe
+
+# 数据目录
+.wcoin_data*/
+blockchain.json
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# macOS
+.DS_Store
+
+# CodeBuddy
+.codebuddy/
